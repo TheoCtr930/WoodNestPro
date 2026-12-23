@@ -1,0 +1,98 @@
+name: WoodNest Pro - remote build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.rs'
+      - '**.toml'
+      - 'plugin.json'
+      - 'optimiser-debit.json'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-tools
+        uses: taiki-e/install-action@wasm-tools
+
+      - name: Prepare project layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f lib.rs ] && [ ! -f src/lib.rs ]; then
+            mkdir -p src
+            cp lib.rs src/lib.rs
+          fi
+          if [ ! -f Cargo.toml ]; then
+            echo "::error::Cargo.toml is missing at the repository root."
+            exit 1
+          fi
+          if [ ! -f src/lib.rs ]; then
+            echo "::error::Rust source not found. Expected src/lib.rs or root lib.rs."
+            exit 1
+          fi
+          mkdir -p wit dist/woodnest-pro
+
+      - name: Fetch SolidCraft 0.70.0 WIT
+        run: |
+          curl -fL             https://raw.githubusercontent.com/tangency-labs/solidcraft/v0.70.0/crates/craft-plugin/wit/plugin.wit             -o wit/plugin.wit
+
+      - name: Compile Rust to WebAssembly
+        run: cargo build --release --target wasm32-unknown-unknown
+
+      - name: Find compiled WebAssembly module
+        id: wasm
+        shell: bash
+        run: |
+          set -euo pipefail
+          WASM="$(find target/wasm32-unknown-unknown/release -maxdepth 1 -name '*.wasm' ! -name '*.wasm.d' | head -n 1)"
+          if [ -z "$WASM" ]; then
+            echo "::error::No .wasm output was produced by Cargo."
+            exit 1
+          fi
+          echo "path=$WASM" >> "$GITHUB_OUTPUT"
+
+      - name: Convert module to a WebAssembly component
+        run: |
+          wasm-tools component new "${{ steps.wasm.outputs.path }}"             -o dist/woodnest-pro/woodnest-pro.wasm
+
+      - name: Copy plugin manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f package/plugin.json ]; then
+            cp package/plugin.json dist/woodnest-pro/plugin.json
+          elif [ -f plugin.json ]; then
+            cp plugin.json dist/woodnest-pro/plugin.json
+          else
+            echo "::error::plugin.json is missing."
+            exit 1
+          fi
+
+      - name: Package candidate ZIP
+        run: |
+          cd dist
+          zip -r woodnest-pro-candidate.zip woodnest-pro
+
+      - name: Upload build candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: WoodNestPro-build-candidate
+          path: dist/woodnest-pro-candidate.zip
+          if-no-files-found: error

@@ -1,0 +1,10 @@
+WOODNEST PRO — DEPOT GITHUB SANS TERMINAL
+
+1) Ouvrir https://github.com/TheoCtr930/WoodNestPro
+2) Appuyer sur Add file > Upload files.
+3) Décompresser l'archive WoodNestPro_GitHub_Kit.zip dans l'app Fichiers.
+4) Importer le CONTENU du dossier WoodNestPro_v0.2.0 (y compris le dossier caché .github si l'interface le permet), puis valider le commit sur main.
+5) Ouvrir l'onglet Actions du dépôt et lancer “WoodNest Pro - remote build” avec Run workflow.
+6) Si le workflow échoue, ouvrir le run et partager la première erreur avec ChatGPT.
+
+IMPORTANT : cette archive prépare une première tentative de compilation distante. Elle ne constitue pas un plugin SolidCraft validé. Le workflow doit encore être ajusté selon les erreurs réelles de compilation, puis le manifeste/composant doivent être contrôlés avec solidcraft-cli 0.70.0 et testés dans SolidCraft.

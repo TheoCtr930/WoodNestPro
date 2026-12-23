@@ -1,0 +1,12 @@
+{
+  "entry": "optimiser_debit",
+  "params": {
+    "pieces_csv": "ref,length,width,qty,grain\nA,720,560,2,true\nB,1180,560,1,true\n",
+    "panel_width": 2440,
+    "panel_height": 1220,
+    "margin": 10,
+    "kerf": 3.2,
+    "allow_rotate": true,
+    "respect_grain": true
+  }
+}

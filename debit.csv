@@ -1,0 +1,6 @@
+ref,length,width,qty,grain
+COTE_G,720,560,2,true
+DESSUS,1180,560,1,true
+ETAGERE,560,360,3,false
+TRAVERSE,720,100,4,true
+FOND,1180,720,1,false

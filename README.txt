@@ -1,0 +1,1 @@
+The official WIT file is intentionally not fabricated. scripts/build.sh fetches crates/craft-plugin/wit/plugin.wit from SOLIDCRAFT_REF (default v0.70.0). If that tag does not exist, set SOLIDCRAFT_REF to the exact tag/commit for the installed host, then rebuild and validate with its matching solidcraft-cli.

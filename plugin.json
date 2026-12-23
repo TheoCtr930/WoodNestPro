@@ -1,0 +1,84 @@
+{
+  "id": "woodnest-pro",
+  "name": "WoodNest Pro",
+  "version": "0.2.0",
+  "description": "Guillotine panel cutting optimizer for woodworking; calculates placements, saw kerf, margins and material yield.",
+  "capabilities": [
+    "commands@0.2"
+  ],
+  "runtime": {
+    "module": "woodnest-pro.wasm",
+    "commands": [],
+    "entries": [
+      {
+        "name": "optimiser_debit",
+        "title": "Optimiser un débit bois",
+        "description": "Calcule un plan de débit guillotine pour panneaux rectangulaires.",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "pieces_csv": {
+              "type": "string",
+              "title": "Liste des pièces CSV",
+              "description": "Colonnes: ref,length,width,qty,grain (dimensions mm)."
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "Largeur panneau",
+              "default": 2440,
+              "minimum": 100,
+              "unit": "mm"
+            },
+            "panel_height": {
+              "type": "number",
+              "title": "Hauteur panneau",
+              "default": 1220,
+              "minimum": 100,
+              "unit": "mm"
+            },
+            "margin": {
+              "type": "number",
+              "title": "Marge périphérique",
+              "default": 10,
+              "minimum": 0,
+              "unit": "mm"
+            },
+            "kerf": {
+              "type": "number",
+              "title": "Trait de scie",
+              "default": 3.2,
+              "minimum": 0,
+              "unit": "mm"
+            },
+            "allow_rotate": {
+              "type": "boolean",
+              "title": "Autoriser rotation 90°",
+              "default": true
+            },
+            "respect_grain": {
+              "type": "boolean",
+              "title": "Respecter le fil du bois",
+              "default": true
+            }
+          },
+          "required": [
+            "pieces_csv"
+          ]
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model"
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "fuel": 1000000000,
+      "memory_mib": 64,
+      "deadline_ms": 15000,
+      "host_calls": 16
+    }
+  }
+}
